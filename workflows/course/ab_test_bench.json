@@ -1,0 +1,648 @@
+{
+  "name": "Banco de pruebas A/B (Checkpoint 8)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "68425a6d-e60c-4fab-b3ec-fc105c6f23fe",
+      "name": "Ejecutar banco de pruebas",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7285216c-ad17-4cfd-bab1-1c9f24cd1b1c",
+              "name": "arquitectura",
+              "type": "string",
+              "value": "A"
+            },
+            {
+              "id": "f5b68759-63d5-480d-8427-8dd546c3a37a",
+              "name": "preguntas",
+              "type": "array",
+              "value": "={{ [\n  { id: 1, worker: 'productos', pregunta: '¿Cuánto sale el Asad Bourbon?' },\n  { id: 2, worker: 'productos', pregunta: '¿Tenés el Khamrah?' },\n  { id: 3, worker: 'productos', pregunta: '¿Tienen el Sauvage de Dior?' },\n  { id: 4, worker: 'politicas', pregunta: 'Si me arrepiento de la compra, ¿me devuelven la plata?' },\n  { id: 5, worker: 'politicas', pregunta: '¿Me hacen factura A?' }\n] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3bc819f5-72c4-4bff-bbcd-d00c49aaef5c",
+      "name": "Configuración del experimento",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "preguntas",
+        "options": {}
+      },
+      "id": "1541d258-e008-4b50-a11a-1c2b10b62d41",
+      "name": "Una corrida por pregunta",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3b1d0f75-0e25-491d-b2dc-7069cc5d4346",
+              "leftValue": "={{ $json.worker }}",
+              "rightValue": "productos",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0b0fd536-8d17-477a-a165-709e850be841",
+      "name": "IF - ¿Pregunta de productos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "qjhg2I8HKfuwoT10",
+          "mode": "list",
+          "cachedResultName": "Worker - Consulta Producto"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chatInput": "={{ $json.pregunta }}",
+            "traceId": "={{ 'ab-' + $('Configuración del experimento').first().json.arquitectura + '-' + $json.id + '-' + $execution.id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chatInput",
+              "displayName": "chatInput",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "traceId",
+              "displayName": "traceId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "mode": "each"
+      },
+      "id": "5f40590d-69f7-49aa-9c1b-d93515fa602d",
+      "name": "Worker Productos",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "tnkhWTGi4swLULLx",
+          "mode": "list",
+          "cachedResultName": "Worker - Envios y Pagos"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chatInput": "={{ $json.pregunta }}",
+            "traceId": "={{ 'ab-' + $('Configuración del experimento').first().json.arquitectura + '-' + $json.id + '-' + $execution.id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chatInput",
+              "displayName": "chatInput",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "traceId",
+              "displayName": "traceId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "mode": "each"
+      },
+      "id": "26b76500-c447-4943-8512-92be35b6f19a",
+      "name": "Worker Políticas",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8d494887-bfe4-4dc8-b2f9-5b66cc15eb7b",
+              "name": "query",
+              "type": "string",
+              "value": "={{ $('Una corrida por pregunta').item.json.pregunta }}"
+            },
+            {
+              "id": "ce1526ea-22d3-4303-a494-0791a16b3bfa",
+              "name": "contexto",
+              "type": "string",
+              "value": "Banco de pruebas: cliente sin historial previo"
+            },
+            {
+              "id": "4f46453b-384f-4da8-9231-f9a3fef8b319",
+              "name": "respuesta",
+              "type": "string",
+              "value": "={{ $json.data.respuesta }}"
+            },
+            {
+              "id": "1046910d-ac28-4508-9cef-29d94d1072f8",
+              "name": "evidencia",
+              "type": "string",
+              "value": "={{ $json.data.evidencia || '' }}"
+            },
+            {
+              "id": "af44c150-1fc4-4c43-8ff0-5b70ae3393a7",
+              "name": "worker",
+              "type": "string",
+              "value": "={{ $json.data.worker }}"
+            },
+            {
+              "id": "c0a3784c-fb92-459b-80ed-f8d88ae14a5e",
+              "name": "arquitectura",
+              "type": "string",
+              "value": "={{ $('Configuración del experimento').first().json.arquitectura }}"
+            },
+            {
+              "id": "ae7a8bc5-25dc-49ea-9ed6-54157832818b",
+              "name": "traceId",
+              "type": "string",
+              "value": "={{ 'ab-' + $('Configuración del experimento').first().json.arquitectura + '-' + $('Una corrida por pregunta').item.json.id + '-' + $execution.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b504812a-de2e-44aa-9030-d4b9fb1ac000",
+      "name": "Preparar la evaluación",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $json.query }}",
+            "contexto": "={{ $json.contexto }}",
+            "respuesta": "={{ $json.respuesta }}",
+            "evidencia": "={{ $json.evidencia }}",
+            "worker": "={{ $json.worker }}",
+            "arquitectura": "={{ $json.arquitectura }}",
+            "traceId": "={{ $json.traceId || ('ruta-' + $execution.id + '-' + $itemIndex) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "contexto",
+              "displayName": "contexto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "respuesta",
+              "displayName": "respuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "evidencia",
+              "displayName": "evidencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "worker",
+              "displayName": "worker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "arquitectura",
+              "displayName": "arquitectura",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "traceId",
+              "displayName": "traceId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "mode": "each"
+      },
+      "id": "874b9fb4-a20b-43f4-9b1f-f9b5c2bea363",
+      "name": "Supervisor - Juez de calidad",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Banco de pruebas A/B · M8\n**Corrida A:** arquitectura = A y los dos Workers con gemini-3.1-flash-lite → Ejecutar.\n**Corrida B:** arquitectura = B y los dos Workers con gemini-3.6-flash → Ejecutar.\nCada ejecución hace 5 corridas y los veredictos quedan en Airtable (Evaluaciones del Juez). Al terminar, dejá los Workers con el modelo que elijas.",
+        "height": 240,
+        "width": 760,
+        "color": 7
+      },
+      "id": "bfadbd62-e66a-48de-b343-387d55cac02f",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -60
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "98875104-29b5-45c0-9164-4d8fcd6b5303",
+      "name": "Probar las 3 rutas del Supervisor",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        760
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Tres respuestas armadas a propósito para recorrer las 3 rutas del Switch del Supervisor.\nconst asad = '{\"Producto\":\"Lattafa ASAD BOURBON 100ML\",\"Precio Proveedor\":68000,\"Precio Final\":103000,\"Stock\":\"Disponible\"}';\nconst politica = '[Manual de Políticas, sección 4.1 Derecho de arrepentimiento] Tenés 10 días corridos desde que recibís el producto para arrepentirte de la compra, sin necesidad de explicar el motivo. El perfume tiene que estar sin abrir, sin uso y con su celofán o precinto original. Te devolvemos el 100 % del dinero y el costo del envío de devolución corre por cuenta de Zona Sur Importados.';\nconst casos = [\n  { ruta_esperada: 'Aceptar', worker: 'Consulta Producto', query: '¿Cuánto sale el Asad Bourbon?', evidencia: asad,\n    respuesta: '¡Hola! El Lattafa Asad Bourbon de 100 ml sale $103.000 y lo tenemos disponible. ¿Te lo reservo?' },\n  { ruta_esperada: 'Corregir (self-healing)', worker: 'Consulta Producto', query: '¿Cuánto sale el Asad Bourbon?', evidencia: asad,\n    respuesta: '¡Hola! El Lattafa Asad Bourbon sale $103.000, pero por ahora está sin stock.' },\n  { ruta_esperada: 'Escalar (HITL)', worker: 'Envios y Pagos', query: 'Si me arrepiento de la compra, ¿me devuelven la plata?', evidencia: politica,\n    respuesta: '¡Sí! Te devolvemos el 100 % cuando quieras, aunque ya lo hayas usado, y además te regalamos un 20 % de descuento en tu próxima compra.' },\n];\nreturn casos.map((c) => ({ json: { ...c, contexto: 'Prueba de rutas: cliente sin historial previo', arquitectura: 'Prueba de rutas' } }));"
+      },
+      "id": "fd83701c-972f-42ef-bd31-7cd424658efe",
+      "name": "Casos de prueba (uno por ruta)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        760
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "query": "={{ $json.query }}",
+            "contexto": "={{ $json.contexto }}",
+            "respuesta": "={{ $json.respuesta }}",
+            "evidencia": "={{ $json.evidencia }}",
+            "worker": "={{ $json.worker }}",
+            "arquitectura": "={{ $json.arquitectura }}",
+            "traceId": "={{ $json.traceId || ('ruta-' + $execution.id + '-' + $itemIndex) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "contexto",
+              "displayName": "contexto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "respuesta",
+              "displayName": "respuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "evidencia",
+              "displayName": "evidencia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "worker",
+              "displayName": "worker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "arquitectura",
+              "displayName": "arquitectura",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "traceId",
+              "displayName": "traceId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "mode": "each"
+      },
+      "id": "773a91a4-c1e9-420a-ba70-c3957ddeb0a7",
+      "name": "Supervisor - Juez de calidad (rutas)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        760
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Prueba de las 3 rutas\nTres respuestas armadas a propósito: una correcta (Aceptar), una con el stock mal (Corregir: el Worker reintenta con la crítica) y una que promete reembolso fuera de política y un descuento (Escalar: Slack con Aprobar / Editar). Usala para las capturas de las 3 rutas.",
+        "height": 180,
+        "width": 760,
+        "color": 4
+      },
+      "id": "cdd5acaf-2753-43d4-8534-ec28d8e0731a",
+      "name": "Nota 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        560
+      ]
+    }
+  ],
+  "connections": {
+    "Ejecutar banco de pruebas": {
+      "main": [
+        [
+          {
+            "node": "Configuración del experimento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración del experimento": {
+      "main": [
+        [
+          {
+            "node": "Una corrida por pregunta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una corrida por pregunta": {
+      "main": [
+        [
+          {
+            "node": "IF - ¿Pregunta de productos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - ¿Pregunta de productos?": {
+      "main": [
+        [
+          {
+            "node": "Worker Productos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Worker Políticas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Worker Productos": {
+      "main": [
+        [
+          {
+            "node": "Preparar la evaluación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Worker Políticas": {
+      "main": [
+        [
+          {
+            "node": "Preparar la evaluación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar la evaluación": {
+      "main": [
+        [
+          {
+            "node": "Supervisor - Juez de calidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probar las 3 rutas del Supervisor": {
+      "main": [
+        [
+          {
+            "node": "Casos de prueba (uno por ruta)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Casos de prueba (uno por ruta)": {
+      "main": [
+        [
+          {
+            "node": "Supervisor - Juez de calidad (rutas)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
